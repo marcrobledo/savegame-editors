@@ -404,6 +404,7 @@ SavegameEditor={
 		setNumericRange('relic-gerudo', 0, 99);
 		setNumericRange('relic-goron', 0, 99);
 		setNumericRange('relic-rito', 0, 99);
+		setNumericRange('map-pins-to-add', 1, MAX_MAP_PINS);
 
 		/* prepare edit item selector */
 		this.selectItem.categories={};
@@ -986,8 +987,10 @@ function addToMap(data, icon){
 		bDist = dist(px,py,pz,b.L);
 		return aDist - bDist
 	})
+	// how many pins the user asked to add (clamped to 1-MAX_MAP_PINS by setNumericRange)
+	var requested = getValue('map-pins-to-add');
 	var count = 0;
-	for (var i = 0; i<points.length && mapPinCount<MAX_MAP_PINS; i++){
+	for (var i = 0; i<points.length && count<requested && mapPinCount<MAX_MAP_PINS; i++){
 		var pt = points[i]
 		var hash = pt.H;
 		var offset=SavegameEditor._searchHash(hash);
@@ -999,6 +1002,13 @@ function addToMap(data, icon){
 	}
 	setValue('number-map-pins', mapPinCount);
 	return count;
+}
+
+function alertMapPinsAdded(n, what){
+	var message = n+' pins for missing '+what+' added to map';
+	if (mapPinCount>=MAX_MAP_PINS && n<getValue('map-pins-to-add'))
+		message += '<br/>Map pin limit ('+MAX_MAP_PINS+') reached, clear map pins to add more.';
+	MarcDialogs.alert(message);
 }
 
 function addMapPin(icon, location){
@@ -1031,27 +1041,27 @@ function addMapPin(icon, location){
 
 function addKoroksToMap(){
 	var n = addToMap(BOTW_Data.KOROKS, SavegameEditor.Constants.ICON_TYPES.LEAF);
-	MarcDialogs.alert(n+' pins for missing Korok seeds added to map');
+	alertMapPinsAdded(n, 'Korok seeds');
 }
 
 function addHinoxToMap(){
 	var n = addToMap(BOTW_Data.DEFEATED_HINOX, SavegameEditor.Constants.ICON_TYPES.SKULL);
-	MarcDialogs.alert(n+' pins for missing Hinox added to map');
+	alertMapPinsAdded(n, 'Hinox');
 }
 
 function addTalusToMap(){
 	var n = addToMap(BOTW_Data.DEFEATED_TALUS, SavegameEditor.Constants.ICON_TYPES.SHIELD);
-	MarcDialogs.alert(n+' pins for missing Talus added to map');
+	alertMapPinsAdded(n, 'Talus');
 }
 
 function addMoldugaToMap(){
 	var n = addToMap(BOTW_Data.DEFEATED_MOLDUGA, SavegameEditor.Constants.ICON_TYPES.CHEST);
-	MarcDialogs.alert(n+' pins for missing Molduga added to map');
+	alertMapPinsAdded(n, 'Molduga');
 }
 
 function addLocationsToMap(){
 	var n = addToMap(BOTW_Data.LOCATIONS, SavegameEditor.Constants.ICON_TYPES.STAR);
-	MarcDialogs.alert(n+' pins for missing locations added to map');
+	alertMapPinsAdded(n, 'locations');
 }
 
 
