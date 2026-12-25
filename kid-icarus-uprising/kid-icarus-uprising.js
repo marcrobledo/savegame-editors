@@ -670,7 +670,7 @@ SavegameEditor={
 		//val=parseInt(val);
 		val=Math.ceil(val);
 		if(val<351){
-			get('weapon-value').style.color='default';
+			get('weapon-value').style.color='';
 			get('weapon-value').innerHTML=val;
 		}else{
 			get('weapon-value').style.color='red';
